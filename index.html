@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Presenter | Stable</title>
+    <title>AI Presenter | Secure</title>
     <style>
         :root { --main-color: #00ffcc; --bg-dark: #111; --panel-bg: rgba(0, 0, 0, 0.95); }
         body { margin: 0; overflow: hidden; background-color: var(--bg-dark); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: white; }
@@ -17,9 +17,19 @@
         
         /* Screens */
         #start-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #000000, #1a1a1a); z-index: 100; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 0.5s; }
-        #loading-text { color: var(--main-color); margin-top: 10px; font-size: 14px; display: none; }
+        #loading-text { color: var(--main-color); margin-top: 10px; font-size: 14px; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+
+        /* Login Form Styles */
+        #auth-container { display: none; flex-direction: column; align-items: center; gap: 15px; background: rgba(255,255,255,0.05); padding: 40px; border-radius: 20px; border: 1px solid #333; box-shadow: 0 10px 40px black; }
+        .login-input {
+            padding: 15px; width: 250px; background: #222; border: 2px solid #444; color: white; 
+            border-radius: 8px; font-size: 18px; text-align: center; letter-spacing: 2px; outline: none; transition: 0.3s;
+        }
+        .login-input:focus { border-color: var(--main-color); box-shadow: 0 0 15px rgba(0, 255, 204, 0.3); }
+        #error-msg { color: #ff4444; font-size: 14px; height: 20px; opacity: 0; transition: 0.3s; }
         
-        button.primary-btn { padding: 15px 50px; font-size: 22px; background: transparent; color: var(--main-color); border: 2px solid var(--main-color); cursor: pointer; letter-spacing: 2px; transition: 0.3s; text-transform: uppercase; margin-top: 20px; }
+        button.primary-btn { padding: 15px 50px; font-size: 20px; background: transparent; color: var(--main-color); border: 2px solid var(--main-color); cursor: pointer; letter-spacing: 2px; transition: 0.3s; text-transform: uppercase; border-radius: 8px; }
         button.primary-btn:hover { background: var(--main-color); color: black; box-shadow: 0 0 30px var(--main-color); }
         
         /* Slides */
@@ -77,12 +87,24 @@
 </head>
 <body>
 
+    <!-- Start Screen with Login -->
     <div id="start-screen">
         <h1 style="color:var(--main-color); margin-bottom:10px;">Touchless Presenter</h1>
-        <p style="color:#aaa;">Professional Edition</p>
-        <button id="start-btn" class="primary-btn" disabled style="opacity:0.5; cursor:wait;">يرجى الانتظار...</button>
-        <div id="loading-text">جاري تحميل نموذج الذكاء الاصطناعي...</div>
-        <p style="font-size:14px; color:#666; margin-top:20px;">التحكم: الإيماءات 👋 | الماوس 🖱️ | لوحة المفاتيح ⌨️</p>
+        <p style="color:#aaa;">Secure System</p>
+        
+        <div id="loading-text">جاري تهيئة النظام والذكاء الاصطناعي...</div>
+
+        <!-- Login Form (Hidden initially) -->
+        <div id="auth-container">
+            <label>أدخل رمز الدخول</label>
+            <input type="password" id="password-input" class="login-input" placeholder="******">
+            <button id="login-btn" class="primary-btn" style="width:100%; margin-top:10px;">دخول</button>
+            <div id="error-msg">كلمة المرور خاطئة!</div>
+        </div>
+
+        <p style="font-size:12px; color:#666; margin-top:30px; position:absolute; bottom:20px;">
+            Protected System. Unauthorized access prohibited.
+        </p>
     </div>
 
     <button id="settings-btn" title="الإعدادات">⚙️</button>
@@ -130,8 +152,8 @@
 
         // --- 2. Core Logic ---
         const defaultSlides = [
-            { title: "عرض جاهز", text: "تم تحميل النظام بنجاح.\nالإيماءات والماوس يعملان الآن.", image: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80", youtube: "" },
-            { title: "الشريحة الثانية", text: "حرك يدك أمام الكاميرا للتحكم.", image: "https://images.unsplash.com/photo-1518770660439-4636190af475?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80", youtube: "" }
+            { title: "أهلاً بك", text: "تم تسجيل الدخول بنجاح.\nالنظام الآن تحت سيطرتك.", image: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80", youtube: "" },
+            { title: "تعليمات", text: "حرك يدك للتحكم، أو استخدم الماوس.\nلتحرير الشرائح اضغط على ⚙️.", image: "https://images.unsplash.com/photo-1518770660439-4636190af475?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80", youtube: "" }
         ];
 
         let slidesData = [], currentSlideIndex = 0, cooldownTime = 1500, isCooldown = false, selectedEditIndex = -1, audioCtx;
@@ -162,10 +184,10 @@
 
         function updateProgressBar() { document.getElementById('progress-bar').style.width = ((currentSlideIndex / Math.max(slidesData.length - 1, 1)) * 100) + '%'; }
 
-        function loadData() { slidesData = JSON.parse(localStorage.getItem('aiPresenterV5') || JSON.stringify(defaultSlides)); renderSlides(); }
-        function saveData() { localStorage.setItem('aiPresenterV5', JSON.stringify(slidesData)); }
+        function loadData() { slidesData = JSON.parse(localStorage.getItem('aiPresenterV6') || JSON.stringify(defaultSlides)); renderSlides(); }
+        function saveData() { localStorage.setItem('aiPresenterV6', JSON.stringify(slidesData)); }
 
-        // --- Storage & Editor (Simplified for brevity) ---
+        // --- Storage & Editor ---
         function downloadConfig() { const a = document.createElement('a'); a.href = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(slidesData)); a.download = "presentation.json"; a.click(); }
         function importConfig(input) { const f = input.files[0]; if(!f)return; const r = new FileReader(); r.onload=(e)=>{try{slidesData=JSON.parse(e.target.result);saveData();renderSlides();renderSlidesList();alert("تم!");}catch(x){alert("خطأ");}}; r.readAsText(f); }
         function resetToDefaults() { if(confirm("؟")) { slidesData = [...defaultSlides]; saveData(); renderSlides(); renderSlidesList(); } }
@@ -181,27 +203,21 @@
         function playSound(type) { if(!audioCtx)return; const o=audioCtx.createOscillator(), g=audioCtx.createGain(), n=audioCtx.currentTime; o.connect(g); g.connect(audioCtx.destination); o.frequency.setValueAtTime(type==='next'?400:600,n); o.frequency.exponentialRampToValueAtTime(type==='next'?1000:200,n+0.2); g.gain.setValueAtTime(0.1,n); g.gain.linearRampToValueAtTime(0,n+0.2); o.start(n); o.stop(n+0.2); }
         function changeSlide(dir) { if(isCooldown)return; if(dir==='next'&&currentSlideIndex<slidesData.length-1){currentSlideIndex++;playSound('next');}else if(dir==='prev'&&currentSlideIndex>0){currentSlideIndex--;playSound('prev');}else return; document.querySelectorAll('.slide').forEach((s,i)=>s.classList.toggle('active',i===currentSlideIndex)); updateProgressBar(); isCooldown=true; setTimeout(()=>isCooldown=false,cooldownTime); }
 
-        // --- 3. AI & MediaPipe Setup (Robust Version) ---
+        // --- 3. AI Setup ---
         const videoElement = document.getElementById('input-video');
-        
-        // تعريف المسار بشكل صريح جداً لتجنب مشاكل التشفير
         const hands = new Hands({
-            locateFile: function(file) {
-                return "https://cdn.jsdelivr.net/npm/@mediapipe/hands/" + file;
-            }
+            locateFile: function(file) { return "https://cdn.jsdelivr.net/npm/@mediapipe/hands/" + file; }
         });
-
         hands.setOptions({ maxNumHands: 1, modelComplexity: 0, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
 
+        // --- 4. LOGIN LOGIC ---
         hands.onResults(function(results) {
-            // إخفاء نص التحميل بمجرد بدء النتائج
+            // AI is Ready -> Show Login Form
             document.getElementById('loading-text').style.display = 'none';
-            document.getElementById('start-btn').disabled = false;
-            document.getElementById('start-btn').style.opacity = 1;
-            document.getElementById('start-btn').style.cursor = 'pointer';
-            document.getElementById('start-btn').innerText = "ابدأ العرض";
+            document.getElementById('auth-container').style.display = 'flex';
 
-            if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+            // This handles hand tracking BUT only acts if logged in (slide changing logic moved or guarded)
+            if (window.isLoggedIn && results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
                 const lm = results.multiHandLandmarks[0];
                 const tip = lm[8];
                 const x = 1 - tip.x; const y = tip.y;
@@ -217,20 +233,34 @@
             }
         });
 
-        const camera = new Camera(videoElement, {
-            onFrame: async () => { await hands.send({image: videoElement}); },
-            width: 640, height: 360
-        });
-
-        // بدء التحميل فوراً
-        document.getElementById('loading-text').style.display = 'block';
+        const camera = new Camera(videoElement, { onFrame: async () => { await hands.send({image: videoElement}); }, width: 640, height: 360 });
+        
+        // Start Camera in Background
         camera.start();
 
-        document.getElementById('start-btn').addEventListener('click', () => {
-            init();
-            document.getElementById('start-screen').style.opacity = 0;
-            setTimeout(() => document.getElementById('start-screen').style.display = 'none', 500);
-        });
+        // Password Check
+        window.isLoggedIn = false;
+        document.getElementById('login-btn').addEventListener('click', attemptLogin);
+        document.getElementById('password-input').addEventListener('keypress', (e) => { if(e.key === 'Enter') attemptLogin(); });
+
+        function attemptLogin() {
+            const input = document.getElementById('password-input').value;
+            const errMsg = document.getElementById('error-msg');
+            
+            // The Password Check
+            if (input === "mjaleel999") {
+                window.isLoggedIn = true;
+                init(); // Start Slides
+                
+                // Hide Start Screen with animation
+                document.getElementById('start-screen').style.opacity = 0;
+                setTimeout(() => document.getElementById('start-screen').style.display = 'none', 500);
+            } else {
+                errMsg.style.opacity = 1;
+                document.getElementById('password-input').value = '';
+                setTimeout(() => errMsg.style.opacity = 0, 2000);
+            }
+        }
     </script>
 </body>
 </html>
